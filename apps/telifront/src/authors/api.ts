@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { config } from "../config";
 import { AuthorDtoSchema, AuthorIndexDtoSchema, AuthorListDtoSchema, NewAuthorDto } from "@teli/contracts/authors";
 
-import { keycloak } from "../auth/keycloak";
+import { getAuthHeaders, keycloak } from "../auth/keycloak";
 
 export async function searchAuthors(query: string) {
   const response = await fetch(`${config.apiUrl}/authors?query=${query}`);
@@ -30,12 +30,11 @@ export async function getAuthorIndex() {
 
 export async function deleteAuthor(id: string) {
   if (!keycloak.token) throw new Error("Unauthenticated");
-  await keycloak.updateToken(30);
   const response = await fetch(`${config.apiUrl}/authors/${id}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ${keycloak.token}`,
+      ...(await getAuthHeaders()),
     },
   });
 
@@ -46,13 +45,12 @@ export async function deleteAuthor(id: string) {
 
 export async function updateAuthor(data: NewAuthorDto, id: string) {
   if (!keycloak.token) throw new Error("Unauthenticated");
-  await keycloak.updateToken(30);
   const response = await fetch(`${config.apiUrl}/authors/${id}`, {
     method: "PUT",
     body: JSON.stringify(data),
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ${keycloak.token}`,
+      ...(await getAuthHeaders()),
     },
   });
 
@@ -63,13 +61,12 @@ export async function updateAuthor(data: NewAuthorDto, id: string) {
 
 export async function saveNewAuthor(data: NewAuthorDto) {
   if (!keycloak.token) throw new Error("Unauthenticated");
-  await keycloak.updateToken(30);
   const response = await fetch(`${config.apiUrl}/authors`, {
     method: "POST",
     body: JSON.stringify(data),
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ${keycloak.token}`,
+      ...(await getAuthHeaders()),
     },
   });
 

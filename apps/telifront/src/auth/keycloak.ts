@@ -16,3 +16,19 @@ export function initializeKeycloak(): Promise<boolean> {
 
   return initialization;
 }
+
+export async function getAuthHeaders() {
+  if (!keycloak.authenticated) {
+    throw new Error("Not authenticated");
+  }
+
+  await keycloak.updateToken(30);
+
+  if (!keycloak.token) {
+    throw new Error("No access token available");
+  }
+
+  return {
+    Authorization: `Bearer ${keycloak.token}`,
+  };
+}

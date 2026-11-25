@@ -1,9 +1,9 @@
 import { config } from "../config";
 import * as v from "valibot";
 import { NewReceptionData, ReceptionDtoSchema } from "@teli/contracts/receptions";
-import { NewPublicationDtoSchema, NewPublicationDtoWithAuthor, PublicationListDtoSchema } from "@teli/contracts/publications";
+import { NewPublicationDtoSchema, PublicationListDtoSchema } from "@teli/contracts/publications";
 import { type ReceptionType } from "@teli/contracts/receptions";
-import { keycloak } from "../auth/keycloak";
+import { getAuthHeaders, keycloak } from "../auth/keycloak";
 import { compileReceptionTypeQuery } from "./receptionHelpers";
 
 export async function getReceptions(originalId: string) {
@@ -62,7 +62,7 @@ export async function updateReceptions(originalId: string, receptionData: NewRec
     body: JSON.stringify(receptionData),
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ???`,
+      ...(await getAuthHeaders()),
     },
   });
 
@@ -80,13 +80,12 @@ export async function updateReceptions(originalId: string, receptionData: NewRec
 
 export async function saveNewPublication(data: { publication: NewPublicationDtoSchema; authorId: string }) {
   if (!keycloak.token) throw new Error("Unauthenticated");
-  await keycloak.updateToken(30);
   const response = await fetch(`${config.apiUrl}/publications`, {
     method: "POST",
     body: JSON.stringify(data),
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ${keycloak.token}`,
+      ...(await getAuthHeaders()),
     },
   });
 
@@ -97,13 +96,12 @@ export async function saveNewPublication(data: { publication: NewPublicationDtoS
 
 export async function updatePublication(data: { publication: NewPublicationDtoSchema; publicationId: string; newAuthorId?: string }) {
   if (!keycloak.token) throw new Error("Unauthenticated");
-  await keycloak.updateToken(30);
   const response = await fetch(`${config.apiUrl}/publications/${data.publicationId}`, {
     method: "PUT",
     body: JSON.stringify(data),
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ${keycloak.token}`,
+      ...(await getAuthHeaders()),
     },
   });
 
@@ -114,12 +112,11 @@ export async function updatePublication(data: { publication: NewPublicationDtoSc
 
 export async function deletePublication(id: string) {
   if (!keycloak.token) throw new Error("Unauthenticated");
-  await keycloak.updateToken(30);
   const response = await fetch(`${config.apiUrl}/publications/${id}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-      authorization: `Bearer ${keycloak.token}`,
+      ...(await getAuthHeaders()),
     },
   });
 
