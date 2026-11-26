@@ -17,6 +17,7 @@ interface Props {
 
 export function SelectPublication({ existingOrNew, existingPublication, newPublication, dispatch }: Props) {
   const [searchVal, setSearchVal] = useState(existingPublication?.title ?? "");
+  const [showSearchResults, setShowSearchResults] = useState(false);
 
   const {
     data: publications,
@@ -83,46 +84,54 @@ export function SelectPublication({ existingOrNew, existingPublication, newPubli
         <div>
           <SearchBar
             searchFunction={async () => {
+              if (searchVal.length < 3) return;
               dispatch({ type: "clearExistingPublication" });
               await refetch();
+              setShowSearchResults(true);
             }}
             searchVal={searchVal}
-            setSearchVal={setSearchVal}
+            setSearchVal={(val) => {
+              setSearchVal(val);
+              setShowSearchResults(false);
+            }}
           />
           <Spinner enabled={fetchStatus === "fetching"} />
-          <ul
-            className={css({
-              "& > li + li": { marginTop: "s3" },
-              marginTop: "s3",
-              paddingTop: "s4",
-              color: "grey4",
-              fontSize: "s3",
-              maxHeight: "s16",
-              overflow: "auto",
-            })}
-          >
-            {publications?.map((publication) => (
-              <li key={publication.id} className={css(labelContainer)}>
-                <input
-                  type="radio"
-                  id={publication.id}
-                  name="selectedExistingPub"
-                  value={publication.id}
-                  checked={existingPublication?.id === publication.id}
-                  onChange={() =>
-                    dispatch({
-                      type: "existingPublicationAsReception",
-                      id: publication.id,
-                      title: publication.title ?? "?",
-                    })
-                  }
-                />
-                <label htmlFor={publication.id}>
-                  {publication.title} ({publication.author} {publication.year})
-                </label>
-              </li>
-            ))}
-          </ul>
+          {showSearchResults ? (
+            <ul
+              className={css({
+                "& > li + li": { marginTop: "s3" },
+                marginTop: "s3",
+                paddingTop: "s4",
+                color: "grey4",
+                fontSize: "s3",
+                maxHeight: "s16",
+                overflow: "auto",
+              })}
+            >
+              {publications && !publications?.length ? <p>Haulla ei löytynyt mitään. Kokeile toista hakua</p> : null}
+              {publications?.map((publication) => (
+                <li key={publication.id} className={css(labelContainer)}>
+                  <input
+                    type="radio"
+                    id={publication.id}
+                    name="selectedExistingPub"
+                    value={publication.id}
+                    checked={existingPublication?.id === publication.id}
+                    onChange={() =>
+                      dispatch({
+                        type: "existingPublicationAsReception",
+                        id: publication.id,
+                        title: publication.title ?? "?",
+                      })
+                    }
+                  />
+                  <label htmlFor={publication.id}>
+                    {publication.title} ({publication.author} {publication.year})
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ) : (
         <div

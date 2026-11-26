@@ -22,9 +22,11 @@ export function SearchBar({ searchVal, setSearchVal, searchFunction }: Props) {
         })}
         value={searchVal}
         onChange={(ev) => setSearchVal(ev.target.value)}
-        onKeyUp={(ev) => {
+        onKeyDown={(ev) => {
           if (ev.key === "Enter") {
             searchFunction(searchVal);
+            ev.stopPropagation();
+            ev.preventDefault();
           }
         }}
       />

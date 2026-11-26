@@ -11,13 +11,7 @@ interface Props {
 function selectType(dispatch: (action: ReceptionFormAction) => void) {
   return (event: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
     const value = event.target.value;
-    if (
-      value !== "translation" &&
-      value !== "adaptation" &&
-      value !== "review" &&
-      value !== "article" &&
-      value !== "other"
-    ) {
+    if (value !== "translation" && value !== "adaptation" && value !== "review" && value !== "article" && value !== "other") {
       throw new Error("Invalid reception type selected");
     }
     dispatch({ type: "editType", receptionType: value });
@@ -27,9 +21,7 @@ function selectType(dispatch: (action: ReceptionFormAction) => void) {
 export function ReceptionType({ selectedType, dispatch }: Props) {
   return (
     <fieldset>
-      <legend className={css({ marginBottom: "s3", fontWeight: "s3" })}>
-        Reseption tyyppi
-      </legend>
+      <legend className={css({ marginBottom: "s3", fontWeight: "s3" })}>Reseption tyyppi</legend>
       <div className={css(labelContainer)}>
         <input
           type="radio"
