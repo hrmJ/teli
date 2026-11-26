@@ -36,6 +36,9 @@ export function AddReceptionDialog({ to, originalId }: Props) {
       queryClient.invalidateQueries({ queryKey: ["receptions", originalId] });
       setIsOpen(false);
     },
+    onError: (e) => {
+      console.log(e);
+    },
   });
 
   const { authorMap } = use(AuthorContext);
@@ -65,6 +68,12 @@ export function AddReceptionDialog({ to, originalId }: Props) {
             overflow: "auto",
           })}
         >
+          {mutation.isError ? (
+            <div className={css({ padding: "s3", borderRadius: "sm", background: "rose.100" })}>
+              Tallennus epäonnistui. Tästä virheviestistä voi olla apua vian selvittämisessä:
+              <code>{mutation.error?.message}</code>
+            </div>
+          ) : null}
           <AddReceptionForm
             to={to}
             onSave={(data) => {

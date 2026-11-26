@@ -31,6 +31,9 @@ export function EditPublicationDialog(props: { author: { id: string; name: strin
     mutationFn: (data: { publication: NewPublicationDtoSchema; publicationId: string }) => {
       return updatePublication({ ...data, newAuthorId });
     },
+    onError: (e) => {
+      console.log(e);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["authorDetails", props.author.name] });
       if (props.parentId) {
@@ -61,7 +64,8 @@ export function EditPublicationDialog(props: { author: { id: string; name: strin
         >
           {mutation.isError ? (
             <div className={css({ padding: "s3", borderRadius: "sm", background: "rose.100", marginBottom: "s2" })}>
-              Tallennus epäonnistui.
+              Tallennus epäonnistui. Tästä virheviestistä voi olla apua vian selvittämisessä:
+              <code>{mutation.error?.message}</code>
             </div>
           ) : null}
 

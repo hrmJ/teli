@@ -18,6 +18,9 @@ export function RemoveAuthorDialog({ name, id }: { name: string; id: string }) {
     mutationFn: (id: string) => {
       return deleteAuthor(id);
     },
+    onError: (e) => {
+      console.log(e);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["authorIndex", "authorDetails"] });
       navigate({ to: `/authors/$letter`, params: { letter: name.charAt(0) } });
@@ -56,7 +59,8 @@ export function RemoveAuthorDialog({ name, id }: { name: string; id: string }) {
         >
           {mutation.isError ? (
             <div className={css({ fontSize: "s3", padding: "s3", borderRadius: "sm", background: "rose.100", marginBottom: "s2" })}>
-              Poisto epäonnistui.
+              Poisto epäonnistui. Tästä virheviestistä voi olla apua vian selvittämisessä:
+              <code>{mutation.error?.message}</code>
             </div>
           ) : null}
 

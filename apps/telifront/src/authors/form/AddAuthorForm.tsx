@@ -57,6 +57,9 @@ export function AddAuthorForm({
           params: { author: `${data.lastName.trim()} ${data.firstName.trim()}` },
         });
       },
+      onError: (e) => {
+        console.log(e);
+      },
     });
 
   const { firstName, lastName } = data;
@@ -82,7 +85,8 @@ export function AddAuthorForm({
       <form>
         {mutation.isError ? (
           <div className={css({ padding: "s3", borderRadius: "sm", background: "rose.100", marginBottom: "s2" })}>
-            Tallennus epäonnistui.
+            Tallennus epäonnistui. Tästä virheviestistä voi olla apua vian selvittämisessä:
+            <code>{mutation.error?.message}</code>
           </div>
         ) : null}
 

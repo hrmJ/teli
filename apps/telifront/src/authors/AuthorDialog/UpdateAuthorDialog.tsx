@@ -24,6 +24,9 @@ export function UpdateAuthorDialog({ author }: { author?: AuthorDto }) {
     mutationFn: (updatedAuthor: NewAuthorDto) => {
       return updateAuthor(updatedAuthor, author.id);
     },
+    onError: (e) => {
+      console.log(e);
+    },
     onSuccess: (_, up) => {
       queryClient.invalidateQueries({ queryKey: ["authorIndex"] });
       queryClient.invalidateQueries({ queryKey: ["authorDetails"] });
@@ -65,7 +68,8 @@ export function UpdateAuthorDialog({ author }: { author?: AuthorDto }) {
         >
           {mutation.isError ? (
             <div className={css({ fontSize: "s3", padding: "s3", borderRadius: "sm", background: "rose.100", marginBottom: "s2" })}>
-              Päivitys epäonnistui.
+              Päivitys epäonnistui. Tästä virheviestistä voi olla apua vian selvittämisessä:
+              <code>{mutation.error?.message}</code>
             </div>
           ) : null}
           <AddAuthorForm
