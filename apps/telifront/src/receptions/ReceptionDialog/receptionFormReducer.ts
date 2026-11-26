@@ -4,7 +4,7 @@ import * as v from "valibot";
 function validatePublication(data: unknown) {
   const parsed = v.safeParse(NewPublicationDtoSchemaWithAuthor, data);
   if (!parsed.success) {
-    throw new Error("Invalid reception data");
+    console.log(parsed.issues);
   }
   return parsed.output;
 }
@@ -46,10 +46,10 @@ export function receptionFormReducer(state: ReceptionForm, action: ReceptionForm
     case "clearExistingPublication":
       return { ...state, existingPublication: undefined };
     case "updateNewPublicationField":
-      const newPublication = validatePublication({
+      const newPublication = {
         ...state.newPublication,
         [action.field]: action.value,
-      });
+      };
       return { ...state, newPublication };
     default:
       return state;

@@ -12,13 +12,8 @@ export type AddPublicationReceptions = ReturnType<typeof composeAddPublicationRe
  * Form the new receptionsOf dictionary with the updated target publication
  * included
  */
-function withUpdatedReceptionsOf(reception: Publication, targetId: string): Publication {
-  const receptionOf = reception?.receptionOf ?? [];
-  const updatedReceptionOf = [...receptionOf, targetId];
-  return {
-    ...reception,
-    receptionOf: [...new Set(updatedReceptionOf)],
-  };
+function withUpdatedReceptionsOf(reception: Publication, targetId: string): string[] {
+  return [...new Set([...(reception.receptionOf ?? []), targetId])];
 }
 
 /**
@@ -30,7 +25,7 @@ function withUpdatedReceptions(
   reception: Publication,
   targetPublication: Publication,
   receptionCategory: ReturnType<typeof receptionTypeAsCategory>,
-): Publication {
+): NonNullable<Publication["receptions"]> {
   const receptions = targetPublication.receptions ?? {
     translations: [],
     adaptations: [],
@@ -40,11 +35,8 @@ function withUpdatedReceptions(
   };
 
   return {
-    ...targetPublication,
-    receptions: {
-      ...receptions,
-      [receptionCategory]: [...new Set([...receptions[receptionCategory], reception.id])],
-    },
+    ...receptions,
+    [receptionCategory]: [...new Set([...(receptions[receptionCategory] ?? []), reception.id])],
   };
 }
 
@@ -83,6 +75,11 @@ export function composeAddPublicationReceptions({ publications }: Deps) {
    */
   return async function addPublicationReceptions({ targetId, receptionType, ...receptionSource }: AddReceptionArgs) {
     const targetPublication = await publications.getById(targetId);
+
+    if (!targetPublication) {
+      throw new Error("Unable to find the target publication");
+    }
+
     const receptionCategory = receptionTypeAsCategory(receptionType);
     const receptionId = await resolveReception(receptionSource);
     const reception = await publications.getById(receptionId);
@@ -90,11 +87,8 @@ export function composeAddPublicationReceptions({ publications }: Deps) {
     if (!reception) {
       throw new Error("Unable to find the reception to link");
     }
-    if (!targetPublication) {
-      throw new Error("Unable to find the target publication");
-    }
 
-    await publications.updateById(receptionId, withUpdatedReceptionsOf(reception, targetId));
-    await publications.updateById(targetId, withUpdatedReceptions(reception, targetPublication, receptionCategory));
+    await publications.updateById(receptionId, { receptionOf: withUpdatedReceptionsOf(reception, targetId) });
+    await publications.updateById(targetId, { receptions: withUpdatedReceptions(reception, targetPublication, receptionCategory) });
   };
 }

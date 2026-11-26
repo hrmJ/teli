@@ -25,17 +25,23 @@ export function publicationToDomain(doc: PublicationDocument, authorName?: strin
     source: nullToUndefined(doc.source),
   };
 }
+
 function dateToString(date: unknown): string | undefined {
   if (date === undefined || date === null) return undefined;
+
   if (date instanceof Date) {
-    const monthString = ("0" + (date.getMonth() + 1)).slice(-2);
-    const dateString = ("0" + date.getDate()).slice(-2);
-    return `${date.getFullYear()}-${monthString}-${dateString}`;
+    const year = String(date.getFullYear()).padStart(4, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
   }
+
   if (typeof date === "string") {
     return date;
   }
-  return "-";
+
+  return undefined;
 }
 
 export function publicationToPersistence(publication: Partial<Publication>) {
