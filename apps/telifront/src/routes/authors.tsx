@@ -80,7 +80,7 @@ function RouteComponent() {
         <p className={css({ marginTop: "s4", marginBottom: "s1" })}>Etsi tekijöistä</p>
         <SearchBar
           searchFunction={async () => {
-            if (searchVal.length < 2) return;
+            if (searchVal.length < 3) return;
             await refetchSearch();
             setShowSearchResults(true);
           }}
@@ -92,7 +92,14 @@ function RouteComponent() {
         />
       </section>
 
-      {searchStatus === "fetching" ? <Spinner /> : null}
+      {searchStatus === "fetching" && !searchError ? <Spinner /> : null}
+
+      {searchError ? (
+        <div className={css({ padding: "s3", borderRadius: "sm", background: "rose.100" })}>
+          Haku epäonnistui. Tästä virheviestistä voi olla apua vian selvittämisessä:
+          <code>{searchError?.message}</code>
+        </div>
+      ) : null}
 
       {searchData && !searchData.length ? (
         <p className={css({ color: "grey5", fontSize: "s5", marginTop: "s2", marginBottom: "s2" })}>

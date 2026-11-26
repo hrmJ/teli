@@ -73,6 +73,7 @@ function RouteComponent() {
         </p>
         <SearchBar
           searchFunction={async () => {
+            if (searchVal.length < 3) return;
             await refetch();
             setShowSearchResults(true);
           }}
@@ -153,7 +154,14 @@ function RouteComponent() {
         ) : null}
       </section>
       <section>
-        {fetchStatus === "fetching" ? <Spinner /> : null}
+        {fetchStatus === "fetching" && !error ? <Spinner /> : null}
+        {error ? (
+          <div className={css({ padding: "s3", borderRadius: "sm", background: "rose.100" })}>
+            Haku epäonnistui. Tästä virheviestistä voi olla apua vian selvittämisessä:
+            <code>{error?.message}</code>
+          </div>
+        ) : null}
+
         {!publications?.length && fetchStatus !== "fetching" && isFetched ? (
           <div>Yhtään teosta ei löytynyt. Kokeile toista hakua</div>
         ) : null}

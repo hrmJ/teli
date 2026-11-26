@@ -1,13 +1,14 @@
-import * as React from "react";
 import { Outlet, createRootRoute } from "@tanstack/react-router";
 import { Navigation } from "../components/Navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getAuthorList } from "../authors/api";
 import { AuthorContext } from "../authors/AuthorContext";
 import { css } from "../../styled-system/css";
+import { ErrorPage } from "../components/ErrorPage";
 
 export const Route = createRootRoute({
   component: RootComponent,
+  errorComponent: ErrorPage,
 });
 
 function RootComponent() {
@@ -46,6 +47,19 @@ function RootComponent() {
           Tekstit <span className={css({ fontFamily: "Faster One" })}>liikkeessä</span>
         </h1>
         <Navigation />
+        {getAuthorListError ? (
+          <div
+            className={css({
+              padding: "s3",
+              marginLeft: "s10",
+              borderRadius: "sm",
+              background: "rose.100",
+            })}
+          >
+            Virhe ladattaessa tekijöiden tietoja. Tästä viestistä voi olla apua vian selvittämisessä:
+            <code>{getAuthorListError.message}</code>
+          </div>
+        ) : null}
         <AuthorContext value={{ authors, authorMap }}>
           <Outlet />
         </AuthorContext>
